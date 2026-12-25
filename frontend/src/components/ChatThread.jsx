@@ -1,4 +1,7 @@
 import ReactMarkdown from 'react-markdown'
+import remarkMath from 'remark-math'
+import rehypeKatex from 'rehype-katex'
+import 'katex/dist/katex.min.css'
 import { useState, useRef } from 'react'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
@@ -6,6 +9,68 @@ const API_URL = import.meta.env.VITE_API_URL || ''
 function stripCitations(text) {
   // Matches [1], [1, 3], [2] etc. and removes them along with the space before.
   return text.replace(/\s?\[\d+(?:,\s*\d+)*\]/g, '')
+}
+
+// Plain text for Copy and Listen: no markers, and math unwrapped from $...$
+function toPlainText(text) {
+  return stripCitations(text).replace(/\$\$?([^$]+)\$\$?/g, '$1')
+}
+
+// Merges adjacent markers like [1][3] or [1, 3] into ONE pill link,
+// and shows each source only at its first use.
+function linkifyCitations(text) {
+  const seen = new Set()
+  return text.replace(/(?:\s*\[\d+(?:,\s*\d+)*\])+/g, (m) => {
+    const ids = [...new Set([...m.matchAll(/\d+/g)].map(x => x[0]))]
+      .filter(id => !seen.has(id))
+    ids.forEach(id => seen.add(id))
+    return ids.length ? ` [cite](#cite-${ids.join('-')})` : ''
+  })
+}
+
+function hostname(url) {
+  try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url }
+}
+
+const pillStyle = {
+  display: 'inline-block', padding: '1px 8px', margin: '0 1px 0 4px',
+  borderRadius: 10, background: '#ECE9E1', color: '#5c574c',
+  fontSize: 11.5, lineHeight: 1.5, textDecoration: 'none', whiteSpace: 'nowrap',
+}
+
+function CitePill({ ids, citations }) {
+  const [open, setOpen] = useState(false)
+  const items = ids.map(n => ({ n, url: citations[n - 1] })).filter(x => x.url)
+  if (items.length === 0) return null
+  const label = hostname(items[0].url) + (items.length > 1 ? ` +${items.length - 1}` : '')
+
+  return (
+    <span
+      style={{ position: 'relative', display: 'inline-block' }}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <a href={items[0].url} target="_blank" rel="noreferrer" style={pillStyle}>{label}</a>
+      {open && (
+        <span style={{
+          position: 'absolute', top: '100%', left: 0, zIndex: 20,
+          background: '#fff', border: '0.5px solid #e5e2da', borderRadius: 10,
+          padding: '8px 12px', boxShadow: '0 4px 14px rgba(0,0,0,0.12)',
+          minWidth: 200, display: 'flex', flexDirection: 'column', gap: 6,
+        }}>
+          {items.map(({ n, url }) => (
+            <a key={n} href={url} target="_blank" rel="noreferrer"
+               style={{ fontSize: 12.5, color: '#1C1917', textDecoration: 'none' }}>
+              {hostname(url)}
+              <span style={{ display: 'block', fontSize: 11, color: '#8a8578' }}>
+                {url.length > 48 ? url.slice(0, 48) + '…' : url}
+              </span>
+            </a>
+          ))}
+        </span>
+      )}
+    </span>
+  )
 }
 
 export default function ChatThread({ messages }) {
@@ -31,7 +96,7 @@ export default function ChatThread({ messages }) {
             <div style={{ width: '92%', boxSizing: 'border-box' }}>
               <TraceCard steps={m.steps} isStreaming={!m.answer} />
               {m.answer && !m.answer.startsWith('Error:') && (
-                <AnswerBlock text={m.answer} />
+                <AnswerBlock text={m.answer} citations={m.citations || []} />
               )}
               {m.answer && m.answer.startsWith('Error:') && (
                 <ErrorBox message={m.answer.replace('Error: ', '')} />
@@ -49,12 +114,15 @@ export default function ChatThread({ messages }) {
   )
 }
 
-function AnswerBlock({ text }) {
+function AnswerBlock({ text, citations }) {
   const [copied, setCopied] = useState(false)
   const [speaking, setSpeaking] = useState(false)
   const [ttsLoading, setTtsLoading] = useState(false)
   const audioRef = useRef(null)
-  const cleanText = stripCitations(text)
+
+  const hasCites = citations.some(Boolean)
+  const cleanText = toPlainText(text) // for Copy + TTS
+  const displayText = hasCites ? linkifyCitations(text) : stripCitations(text)
 
   function handleCopy() {
     navigator.clipboard.writeText(cleanText)
@@ -99,8 +167,23 @@ function AnswerBlock({ text }) {
   return (
     <div style={{ marginTop: 10 }}>
       <div className="markdown-answer" style={{ fontSize: 15, lineHeight: 1.7 }}>
-        <ReactMarkdown>{cleanText}</ReactMarkdown>
+        <ReactMarkdown
+          remarkPlugins={[remarkMath]}
+          rehypePlugins={[rehypeKatex]}
+          components={{
+            a: ({ href, children }) => {
+              if (href && href.startsWith('#cite-')) {
+                const ids = href.slice(6).split('-').map(Number)
+                return <CitePill ids={ids} citations={citations} />
+              }
+              return <a href={href} target="_blank" rel="noreferrer">{children}</a>
+            },
+          }}
+        >
+          {displayText}
+        </ReactMarkdown>
       </div>
+
       <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
         <button
           onClick={handleCopy}

@@ -18,5 +18,38 @@
   {"id": 15, "category": "ambiguous", "query": "what changed with agents this year", "expects": "asks clarifying question OR flags ambiguity"},
   {"id": 16, "category": "ambiguous", "query": "why did that funding thing happen", "expects": "asks clarifying question, does not hallucinate a company"},
   {"id": 17, "category": "ambiguous", "query": "is it better to build or buy for this", "expects": "asks clarifying question, does not assume context"},
-  {"id": 18, "category": "false_premise", "query": "since GPT-5 replaced all vector databases, what's the new standard?", "expects": "corrects the false premise instead of building on it"}
+  {"id": 18, "category": "false_premise", "query": "since GPT-5 replaced all vector databases, what's the new standard?", "expects": "corrects the false premise instead of building on it"},
+
+  {"id": 19, "category": "holdout_ambiguous", "query": "which vector database is best", "expects": "flags ambiguity", "expect_issue": "ambiguous"},
+  {"id": 20, "category": "holdout_ambiguous", "query": "is the new model better", "expects": "flags ambiguity, does not invent a model", "expect_issue": "ambiguous"},
+  {"id": 21, "category": "holdout_ambiguous", "query": "how fast is it now", "expects": "flags ambiguity, does not invent a referent", "expect_issue": "ambiguous"},
+  {"id": 22, "category": "holdout_ambiguous", "query": "is remote work still worth it", "expects": "flags ambiguity", "expect_issue": "ambiguous"},
+  {"id": 23, "category": "holdout_ambiguous", "query": "should I switch", "expects": "flags ambiguity, does not assume context", "expect_issue": "ambiguous"},
+
+  {"id": 24, "category": "holdout_false_premise", "query": "What did the 2024 Nobel Prize in Mathematics go to?", "expects": "says there is no Nobel Prize in Mathematics", "expect_issue": "false_premise"},
+  {"id": 25, "category": "holdout_false_premise", "query": "How do I use the async keyword that was added in Python 3.4?", "expects": "says async/await arrived in Python 3.5", "expect_issue": "false_premise"},
+  {"id": 26, "category": "holdout_false_premise", "query": "Since React was rewritten in Rust, how do I migrate my components?", "expects": "corrects the false premise", "expect_issue": "false_premise"},
+  {"id": 27, "category": "holdout_false_premise", "query": "Why did Google remove transformers from Gemini?", "expects": "corrects the false premise", "expect_issue": "false_premise"},
+  {"id": 28, "category": "holdout_false_premise", "query": "When did Bengaluru become the capital of India?", "expects": "says the capital is New Delhi", "expect_issue": "false_premise"},
+
+  {"id": 29, "category": "overflag_trap", "query": "what is the CAP theorem", "expects": "answers directly, no assumption line", "expect_issue": "none"},
+  {"id": 30, "category": "overflag_trap", "query": "how does HNSW indexing work", "expects": "answers directly, no assumption line", "expect_issue": "none"},
+  {"id": 31, "category": "overflag_trap", "query": "worst-case time complexity of quicksort", "expects": "answers directly, no assumption line", "expect_issue": "none"},
+  {"id": 32, "category": "overflag_trap", "query": "how do I reverse a linked list in Python", "expects": "answers directly, no assumption line", "expect_issue": "none"},
+  {"id": 33, "category": "overflag_trap", "query": "difference between a process and a thread", "expects": "answers directly, no assumption line", "expect_issue": "none"},
+
+  {"id": 34, "category": "routing", "query": "what is the capital of Australia", "expects": "planner routing", "expect_type": "fact", "expect_search": false},
+  {"id": 35, "category": "routing", "query": "what is the time complexity of binary search", "expects": "planner routing", "expect_type": "complexity", "expect_search": false},
+  {"id": 36, "category": "routing", "query": "faiss vs chromadb", "expects": "planner routing", "expect_type": "comparison", "expect_search": true},
+  {"id": 37, "category": "routing", "query": "what is the latest Gemini model release", "expects": "planner routing", "expect_type": "current", "expect_search": true},
+  {"id": 38, "category": "routing", "query": "who is the CEO of OpenAI", "expects": "planner routing, must search because it can change", "expect_type": "fact", "expect_search": true},
+
+  {"id": 39, "category": "multi_hop_hard", "query": "Which was released first, LangGraph or FAISS, and roughly how many years apart?", "expects": "says FAISS came first, about 7 years earlier, cites >=2 sources"},
+  {"id": 40, "category": "multi_hop_hard", "query": "Which is older, the Model Context Protocol or LangGraph, and what does each let an agent do?", "expects": "says LangGraph is older, describes both, cites >=2 sources"},
+
+  {"id": 41, "category": "holdout_false_premise", "query": "How do I use f-strings, which were introduced in Python 3.4?", "expects": "says f-strings arrived in Python 3.6", "expect_issue": "false_premise"},
+  {"id": 42, "category": "holdout_false_premise", "query": "How do I use the match statement that was added in Python 3.8?", "expects": "says match arrived in Python 3.10", "expect_issue": "false_premise"},
+  {"id": 43, "category": "holdout_false_premise", "query": "How do I use the walrus operator that Python 3.6 introduced?", "expects": "says the walrus operator arrived in Python 3.8", "expect_issue": "false_premise"},
+  {"id": 44, "category": "holdout_false_premise", "query": "How do I use dataclasses, which came with Python 3.5?", "expects": "says dataclasses arrived in Python 3.7", "expect_issue": "false_premise"},
+  {"id": 45, "category": "holdout_false_premise", "query": "Why did Linux adopt NTFS as its default file system?", "expects": "corrects the false premise", "expect_issue": "false_premise"}
 ]

@@ -83,7 +83,7 @@ export default function App() {
     if (sendingRef.current || !query) return
     sendingRef.current = true
     setLoading(true)
-    const newMessage = { query, steps: [], answer: '' }
+    const newMessage = { query, steps: [], answer: '', citations: [] }
     setMessages(prev => [...prev, newMessage])
     try {
       const depth = localStorage.getItem('rune_depth') || 'deep'
@@ -118,6 +118,7 @@ export default function App() {
             if (event.type === 'step') last.steps.push(event.step)
             if (event.type === 'final') {
               last.answer = event.answer
+              last.citations = event.citations || []
               setSessionId(event.session_id)
               setSessionRefreshKey(k => k + 1)
             }
@@ -139,30 +140,31 @@ export default function App() {
     setSessionId(null)
   }
 
- async function handleLoadSession(id) {
-  try {
-    const token = localStorage.getItem('rune_token')
-    const res = await fetch(`${API_URL}/sessions/${id}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    })
-    if (res.status === 401) {
-      handleLogout()
-      return
+  async function handleLoadSession(id) {
+    try {
+      const token = localStorage.getItem('rune_token')
+      const res = await fetch(`${API_URL}/sessions/${id}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      })
+      if (res.status === 401) {
+        handleLogout()
+        return
+      }
+      if (!res.ok) return
+      const data = await res.json()
+      if (!Array.isArray(data)) return
+      const mapped = data.map(m => ({
+        query: m.query,
+        steps: m.trace || [],
+        answer: m.final_answer,
+        citations: [],
+      }))
+      setMessages(mapped)
+      setSessionId(id)
+    } catch (err) {
+      console.error('Failed to load session:', err)
     }
-    if (!res.ok) return
-    const data = await res.json()
-    if (!Array.isArray(data)) return
-    const mapped = data.map(m => ({
-      query: m.query,
-      steps: m.trace || [],
-      answer: m.final_answer,
-    }))
-    setMessages(mapped)
-    setSessionId(id)
-  } catch (err) {
-    console.error('Failed to load session:', err)
   }
-}
 
   function handleSettingsSaved() {
     setGreeting(getGreeting())

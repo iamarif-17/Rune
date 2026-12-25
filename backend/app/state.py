@@ -36,6 +36,9 @@ class RuneState(TypedDict):
     sub_tasks: List[str]
     planning_issue: str      # "none" | "ambiguous" | "false_premise"
     planning_note: str       # the assumption made, or the premise that is wrong
+    needs_search: bool       # False only for stable textbook knowledge; research skips web_search
+    query_type: str          # fact | concept | complexity | comparison | recommendation | current | howto | research
+    detail_level: str        # brief | standard | deep
 
     # research output
     research_findings: List[ResearchFinding]

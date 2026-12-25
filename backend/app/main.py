@@ -210,7 +210,7 @@ async def submit_query(request: Request, req: QueryRequest, user_id: str = Depen
                 f"total_tokens={last_state['total_tokens']} elapsed_ms={elapsed_ms}"
             )
 
-            yield f"data: {json.dumps({'type': 'final', 'answer': last_state['final_answer'], 'session_id': session_id})}\n\n"
+            yield f"data: {json.dumps({'type': 'final', 'answer': last_state['final_answer'], 'citations': last_state.get('citations', []), 'session_id': session_id})}\n\n"
 
             save_message(
                 session_id=session_id,

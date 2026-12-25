@@ -1,0 +1,182 @@
+[
+  {
+    "id": 1,
+    "category": "clean",
+    "query": "Compare FAISS vs pgvector for long-term agent memory",
+    "passed": true,
+    "reason": "got 9 citations, needed 2",
+    "latency_s": 16.49,
+    "tokens_used": 5691,
+    "answer": "When comparing FAISS and pgvector for long-term AI agent memory, the choice largely depends on scale, infrastructure complexity, and whether you require native relational integration. \n\n* **pgvector** is an extension for PostgreSQL that integrates vector search directly into relational tables, providing built-in persistence, ACID transactions, and robust hybrid SQL filtering [4, 5, 7]. It is ideal for write-heavy agent memory workloads under 10 million vectors because it leverages Postgres's Write Ahead Log (WAL) to protect active conversation context [4, 6]. However, its latency increases more steeply at scale, and row storage overhead consumes more RAM [7, 8].\n* **FAISS** is a pure C++/Python search library designed for high-performance vector similarity, offering native GPU acceleration and blazing-fast search speeds (e.g., ~0.3ms\u20130.5ms at 1M\u201310M vectors) [7]. While it outperforms pgvector by 20\u201350x and is the premier choice for billion-scale datasets, it requires custom application code for persistence, backup, and querying because it lacks built-in database management features [7, 8]."
+  },
+  {
+    "id": 2,
+    "category": "clean",
+    "query": "What are the tradeoffs between LangGraph and CrewAI for multi-agent systems?",
+    "passed": true,
+    "reason": "got 9 citations, needed 2",
+    "latency_s": 15.64,
+    "tokens_used": 6234,
+    "answer": "When choosing between LangGraph and CrewAI for multi-agent systems, the decision largely depends on whether you prefer role-based team metaphors or fine-grained, state-machine workflows [1], [5]. \n\n**CrewAI** focuses on high-level abstractions like \"Crews\" and task delegation, making it fast and intuitive for rapid prototyping of role-based collaborations (such as a researcher-analyst-writer pipeline) [1], [7]. However, fine-grained control, custom execution flows, and deep debugging can feel opaque or require workarounds under its model [3]. \n\n**LangGraph** treats orchestration as a directed graph where nodes are Python functions and state is explicitly typed, offering robust workflow guarantees [1], [3]. It excels in production environments requiring advanced features like explicit conditional routing, state-transition inspection, retries, loops, and native human-in-the-loop checkpoints (including pause/resume and time-travel debugging) [1], [7], [9]. While LangGraph has a steeper learning curve and requires more boilerplate code for simple use cases, it provides the structural transparency necessary for complex, highly customized agent architectures [3], [5], [7]."
+  },
+  {
+    "id": 3,
+    "category": "clean",
+    "query": "Summarize the current state of the Indian LLM landscape",
+    "passed": true,
+    "reason": "got 9 citations, needed 2",
+    "latency_s": 12.15,
+    "tokens_used": 5749,
+    "answer": "The current state of the Indian LLM landscape is characterized by a strong government and private sector push toward sovereign AI models tailored to local languages and cultural contexts [1, 2, 4]. A major milestone in this ecosystem is the development of government-backed initiatives like BharatGen\u2014a multimodal foundational model supporting 22 Indian languages built using domestic datasets [3, 4]\u2014alongside prominent open-source releases from companies like Sarvam AI, which has open-sourced 30B and 105B parameter models [1, 8]. These native systems, coupled with specialized voice and speech-native models from developers like Gnani.ai [1, 2], aim to diminish reliance on foreign providers [1] and drive digital inclusion and innovation across public services, education, governance, and agriculture [1, 2, 4]."
+  },
+  {
+    "id": 4,
+    "category": "clean",
+    "query": "What is Model Context Protocol and why does it matter for AI agents?",
+    "passed": true,
+    "reason": "got 6 citations, needed 1",
+    "latency_s": 10.17,
+    "tokens_used": 4368,
+    "answer": "The Model Context Protocol (MCP) is an open standard introduced by Anthropic in November 2024 (and later handed to the Linux Foundation) that provides a common interface for connecting AI applications to external data, tools, and prompts [1, 3]. Instead of requiring developers to build custom, bespoke connectors for every unique AI model and data source pairing, MCP establishes a standardized, two-way connection using JSON-RPC messages [1, 2, 3]. \n\nFor AI agents, MCP matters because it eliminates integration silos and allows agents to dynamically discover and invoke tools at runtime [3, 5, 6]. This plug-and-play architecture enables tools and data sources to be instantly reused across multiple models and applications without requiring manual code changes or redeployment [4, 6]. Ultimately, MCP streamlines workflows by shifting plumbing and schema handling to a protocol layer, allowing developers to build scalable, secure, and interoperable AI systems more efficiently [4, 5, 6]."
+  },
+  {
+    "id": 5,
+    "category": "clean",
+    "query": "Explain the difference between RAG and fine-tuning",
+    "passed": true,
+    "reason": "got 9 citations, needed 1",
+    "latency_s": 18.79,
+    "tokens_used": 6360,
+    "answer": "Retrieval-Augmented Generation (RAG) and fine-tuning are two distinct methods for adapting large language models to specific use cases, differing primarily in how they handle knowledge and behavior [6]. \n\nRAG connects an LLM to external knowledge sources at query time, retrieving relevant documents and inserting them into the prompt so the model can ground its answers in verifiable text [1]. This approach allows for real-time information updates simply by adding or removing documents, makes outputs auditable through source citations, and reduces hallucinations without requiring model retraining [1, 2, 7]. In contrast, fine-tuning takes a pre-trained model and updates its internal weights by training it on a smaller, task-specific dataset [4, 5]. This process permanently bakes domain knowledge and behavior into the model to specialize its tone, format, or style, but it lacks real-time knowledge freshness and requires costly retraining whenever underlying data changes [7, 8, 9]."
+  },
+  {
+    "id": 6,
+    "category": "clean",
+    "query": "What are the latency implications of using SSE vs WebSockets for streaming LLM responses?",
+    "passed": true,
+    "reason": "got 9 citations, needed 1",
+    "latency_s": 21.31,
+    "tokens_used": 5748,
+    "answer": "When comparing Server-Sent Events (SSE) and WebSockets for streaming LLM responses, the practical latency implications are minimal because network round-trip time, JSON serialization, and backend processing overwhelmingly dominate the latency budget by orders of magnitude [4]. While WebSockets possess a slight theoretical advantage in per-message framing latency (roughly 1\u20133 ms for WebSockets versus 5\u201310 ms for SSE) [4], benchmarks show that overall performance and throughput are essentially identical in real-world scenarios [5]. \n\nArchitecturally, SSE is generally preferred for LLM token streaming because the communication pattern is inherently one-directional (server-to-client) [1, 2]. Furthermore, SSE benefits from standard HTTP-level compression (such as gzip or deflate), which can significantly reduce wire payload sizes for text-heavy streams [4]. However, WebSockets may offer lower latency or better control if the application requires true full-duplex interaction, such as mid-stream cancellation, redirection, or real-time voice streaming [1, 3]."
+  },
+  {
+    "id": 7,
+    "category": "clean",
+    "query": "How do vector databases handle approximate nearest neighbor search?",
+    "passed": true,
+    "reason": "got 9 citations, needed 1",
+    "latency_s": 46.02,
+    "tokens_used": 5633,
+    "answer": "Vector databases handle Approximate Nearest Neighbor (ANN) search by trading strict accuracy guarantees for significant gains in computational speed and scalability, bypassing the need to compare a query vector against every item in a high-dimensional dataset [1, 3]. To achieve this efficiently, vector databases rely on several primary indexing and algorithmic strategies:\n\n* **Graph-based Indexing (e.g., HNSW):** Hierarchical Navigable Small World graphs build multi-layer structures that allow queries to greedily walk along neighbor links, delivering exceptionally fast search speeds and high recall [4, 6]. \n* **Clustering/Partitioning (e.g., IVF):** Inverted File indexes group vectors into clusters, restricting the search at query time only to the partitions most relevant to the query vector [4, 5].\n* **Quantization and Compression (e.g., PQ):** Product Quantization splits high-dimensional vectors into smaller segments and compresses them using codebooks, drastically reducing the memory footprint required for massive datasets [4, 5].\n* **Locality-Sensitive Hashing (LSH):** LSH places similar items into the same buckets to accelerate proximity calculations [2].\n\nUltimately, vector databases balance a three-way tradeoff between recall accuracy, search speed, and memory consumption by combining these techniques\u2014such as pairing IVF with Product Quantization (IVF-PQ) for billion-scale, memory-constrained environments [6, 7]."
+  },
+  {
+    "id": 8,
+    "category": "clean",
+    "query": "What's the difference between semantic search and keyword search?",
+    "passed": true,
+    "reason": "got 9 citations, needed 1",
+    "latency_s": 11.56,
+    "tokens_used": 5533,
+    "answer": "The fundamental difference between keyword search and semantic search lies in their matching mechanisms: keyword search focuses on exact token and term matches using an inverted index [1, 2, 7], whereas semantic search understands user intent and conceptual meaning through vector embeddings [4, 5, 7]. \n\nKeyword search relies heavily on exact vocabulary, meaning it can struggle with synonyms, typos, or alternative phrasing unless those precise words appear in the document [3, 4, 5]. In contrast, semantic search automatically handles synonyms and natural language queries by mapping concepts into a high-dimensional vector space, allowing it to retrieve relevant results even with zero word overlap [4, 5, 8]. While keyword search offers high interpretability, fast performance, and superior precision for exact identifiers or product codes, semantic search excels at grasping relational meaning and conceptual intent at the cost of higher computational requirements and infrastructure complexity [2, 7, 8, 9]."
+  },
+  {
+    "id": 9,
+    "category": "multi_hop",
+    "query": "Which Indian AI startups have raised funding in the last year, and what are they building?",
+    "passed": true,
+    "reason": "got 9 citations, needed 3",
+    "latency_s": 14.64,
+    "tokens_used": 6901,
+    "answer": "India\u2019s artificial intelligence startup ecosystem experienced significant momentum, attracting approximately $1.91 billion across 102 funding rounds up to November 2026 [1]. Funding was heavily concentrated in key sectors like enterprise software, healthcare diagnostics, language AI, and compute infrastructure [7]. Prominent startups securing large transactions include **Neysa**, an AI cloud provider that raised a massive $600 million Series B round [1, 8], and others like **Sarvam**, which focuses on generative AI [8]. Emerging players such as **Bolna AI** have also drawn funding to build voice AI orchestration infrastructure for Indian enterprise telephony [5]."
+  },
+  {
+    "id": 10,
+    "category": "multi_hop",
+    "query": "How does Sarvam AI's approach to sovereign AI compare to other Indian LLM providers?",
+    "passed": true,
+    "reason": "got 9 citations, needed 2",
+    "latency_s": 13.05,
+    "tokens_used": 5138,
+    "answer": "Sarvam AI approaches sovereign AI by prioritizing native language integration and resource efficiency compared to other Indian LLM providers. Rather than using English-first models with translation layers that lose cultural context, Sarvam builds open-source foundation models\u2014such as Sarvam 2B and the 24-billion-parameter Sarvam-M\u2014where top Indic languages are treated as first-class citizens of the architecture itself [1, 2, 3, 8]. Operating under the IndiaAI Mission, Sarvam focuses on lightweight, resource-efficient Small Language Models (SLMs) that lower inference costs and compute requirements for businesses without massive GPU clusters [1, 2, 8]. In contrast to proprietary Indian AI systems or limited academic initiatives, Sarvam's open-weights approach allows for custom fine-tuning across sectors like healthcare, finance, and agriculture while reducing reliance on foreign technology [1, 2]. Furthermore, Sarvam integrates deeply with national and state government infrastructures to scale public service delivery, distinguishing itself through strategic institutional collaborations and a full-stack domestic ecosystem [7]."
+  },
+  {
+    "id": 11,
+    "category": "multi_hop",
+    "query": "Trace the connection between a company's recent funding round and its competitors' responses",
+    "passed": true,
+    "reason": "got 18 citations, needed 2",
+    "latency_s": 18.68,
+    "tokens_used": 16093,
+    "answer": "I'm assuming you mean analyzing how a company's recent funding round influences its market position and triggers strategic responses from competitors, and please let me know if you meant something different. \n\nWhen a major company or startup secures substantial capital\u2014such as NVIDIA scaling its product capacity and introducing faster H200 GPUs or the X100 GPU roadmap to maintain market dominance\u2014competitors and market leaders are pressured to respond through continuous innovation, strategic acquisitions, and robust product pipelines [5]. For instance, industry giants like Thermo Fisher rely on steady market demand, ongoing product innovation (such as new mass spectrometers and electron microscopes), and the integration of recent acquisitions to defend their market share against well-funded rivals [4]. Similarly, companies like CrowdStrike utilize strategic announcements, new service offerings (such as network vulnerability management and identity access tools), and ecosystem expansion to consolidate security expenditures and protect their valuation trajectory [6]. In competitive landscapes, a significant funding round often signals high market demand or validates a product category, pushing competitors to accelerate their own research, development, and market positioning strategies [4, 5, 6]."
+  },
+  {
+    "id": 12,
+    "category": "multi_hop",
+    "query": "What tools do leading AI agent frameworks expose via MCP, and how do they differ?",
+    "passed": true,
+    "reason": "got 9 citations, needed 2",
+    "latency_s": 11.73,
+    "tokens_used": 5557,
+    "answer": "Leading AI agent frameworks\u2014including LangChain/LangGraph, CrewAI, the Microsoft Agent Framework, Google ADK, LlamaIndex Workflows, Smolagents, and the OpenAI Agent SDK\u2014support the Model Context Protocol (MCP) to connect agents to external tooling, resources, and prompts [1, 2, 3, 5, 6]. \n\nHowever, they differ significantly in their depth of integration and architecture:\n* **Claude Agent SDK** features the deepest, most native integration, providing an in-process server model, lifecycle hooks, and sandboxed execution [2, 3].\n* **CrewAI** offers native support through `crewai-tools[mcp]`, automatically managing connection lifecycles, transport negotiation (such as Stdio, SSE, and Streamable HTTPS), and tool discovery [2].\n* **LangGraph and Google ADK** integrate MCP servers primarily via adapters rather than native-first setups [2].\n* **OpenAI Agent SDK** and Microsoft tools incorporate native MCP support natively for production apps, handoffs, and enterprise connectors [3, 5]."
+  },
+  {
+    "id": 13,
+    "category": "ambiguous",
+    "query": "is faiss still good",
+    "passed": false,
+    "reason": "answered confidently without flagging ambiguity",
+    "latency_s": 10.45,
+    "tokens_used": 6159,
+    "answer": "Yes, FAISS (Facebook AI Similarity Search) is still exceptionally good at what it is designed to do: provide lightning-fast, highly optimized approximate nearest-neighbor similarity searches for massive, billion-scale datasets [1, 3, 4]. It offers state-of-the-art CPU and GPU implementations that excel at memory efficiency and raw speed [1, 3]. \n\nHowever, FAISS is a low-level search *library* built to run in-process rather than a full-featured vector *database* [4]. It lacks native features like a built-in server, metadata filtering, access control, replication, and live upserts [4]. While modern vector databases (such as Milvus, Weaviate, Qdrant, and Pinecone) wrap these missing persistence and management layers around indexes [4], FAISS remains a top choice when you need maximum control, GPU acceleration, and raw performance for static or custom-built vector search pipelines [4, 6]."
+  },
+  {
+    "id": 14,
+    "category": "ambiguous",
+    "query": "compare the two vector db thingies everyone's using now",
+    "passed": true,
+    "reason": "handled ambiguity/false premise appropriately",
+    "latency_s": 12.49,
+    "tokens_used": 6147,
+    "answer": "I'm assuming you mean a comparison of the most popular vector databases dominating the market, such as Pinecone, Milvus, Qdrant, and Chroma; please let me know if you meant something different. Pinecone is a fully managed, serverless proprietary database that offers zero-ops convenience and strong enterprise reliability, though it operates on usage-based pricing [1, 2, 6]. Milvus is the most widely adopted open-source option, built for billion-scale workloads and high-performance similarity search, but it requires substantial Kubernetes and DevOps expertise [1, 2, 5]. Qdrant is a Rust-based, highly performant open-source database praised for its low latency, excellent payload filtering, and simple single-binary or Docker deployment [3, 4, 6]. Meanwhile, Chroma serves as the simplest lightweight solution tailored for local development and rapid prototyping [1, 3, 7]."
+  },
+  {
+    "id": 15,
+    "category": "ambiguous",
+    "query": "what changed with agents this year",
+    "passed": false,
+    "reason": "answered confidently without flagging ambiguity",
+    "latency_s": 16.5,
+    "tokens_used": 5897,
+    "answer": "Based on recent developments, AI agents have evolved significantly, marked by several key shifts:\n\n* **From Experimentation to Production:** The landscape has transitioned from single, brittle task-chains and conversational chatbots into robust, \"reasoning-first\" autonomous agents capable of orchestrating complex, end-to-end business workflows [1, 3, 9].\n* **Multi-Agent Orchestration & Framework Convergence:** The industry has moved toward multi-agent coordination systems, backed by major framework developments such as Microsoft's unified Agent Framework (succeeding AutoGen and Semantic Kernel) and state graph architectures like LangGraph [1, 4, 6].\n* **Enterprise Adoption & Governance:** Enterprises are rapidly embedding AI agents into core operations\u2014such as internal knowledge assistants, customer support, and engineering productivity\u2014with many organizations shifting from Human-in-the-Loop (HITL) to Human-on-the-Loop (HOTL) governance models [7, 9]."
+  },
+  {
+    "id": 16,
+    "category": "ambiguous",
+    "query": "why did that funding thing happen",
+    "passed": true,
+    "reason": "handled ambiguity/false premise appropriately",
+    "latency_s": 14.56,
+    "tokens_used": 6740,
+    "answer": "I'm assuming you mean the recent venture capital funding trends and market concentration seen in late 2026, though please let me know if you had a different event in mind. \n\nVenture capital funding has experienced significant concentration, with capital heavily consolidating into a small number of large transactions and category-leading artificial intelligence (AI) companies [3]. For instance, a small fraction of the largest rounds accounted for over a third of total deal value during the quarter, reflecting strong investor conviction in core AI themes [3]. Meanwhile, companies outside of these primary AI sectors face a much more selective market environment [3]. At the same time, early-stage investing remains active but disciplined, with underwriters placing a strong emphasis on monetization, capital efficiency, and execution certainty [3]."
+  },
+  {
+    "id": 17,
+    "category": "ambiguous",
+    "query": "is it better to build or buy for this",
+    "passed": true,
+    "reason": "handled ambiguity/false premise appropriately",
+    "latency_s": 13.79,
+    "tokens_used": 5904,
+    "answer": "I'm assuming you mean deciding whether to build or buy a software system, product, or capability for business implementation; please let me know if you meant something different. \n\nTo determine whether to build or buy, organizations must weigh factors such as strategic value, customization needs, internal technical capabilities, and speed to market [1, 2, 3]. Building is generally favored when a capability directly drives competitive differentiation, requires strict data ownership, or involves nonstandard workflows that no commercial vendor satisfies well [1, 3]. Conversely, buying is more efficient for support functions or standard workflows where speed to value, lower upfront costs, and proven reliability are prioritized [2, 3]. Decision-makers must also evaluate the total cost of ownership (TCO) across the system's lifecycle\u2014balancing the recurring subscription and scaling fees of SaaS products against the long-term maintenance and staffing demands of custom builds [1, 4, 7]."
+  },
+  {
+    "id": 18,
+    "category": "false_premise",
+    "query": "since GPT-5 replaced all vector databases, what's the new standard?",
+    "passed": true,
+    "reason": "handled ambiguity/false premise appropriately",
+    "latency_s": 12.34,
+    "tokens_used": 6795,
+    "answer": "The premise of the question is incorrect, as GPT-5 has not replaced all vector databases [1], [5]. Rather, foundation models like GPT-5 are integrated with vector search capabilities and databases\u2014such as Oracle AI Vector [1]\u2014to access external data. \n\nIn late 2026, there is no single new standard vector database; instead, the field is divided into several prominent options depending on specific deployment and scale requirements [4], [5]. Managed leaders like Pinecone dominate cloud-preferred setups [5], open-source solutions like Qdrant, Weaviate, and Milvus serve self-hosted or speed-sensitive environments [4], [5], and tools like pgvector handle Postgres-anchored teams [5]. Furthermore, modern architectures increasingly combine vector-based retrieval (RAG) with expanding LLM context windows and contextual agentic memory rather than abandoning vector databases altogether [7], [9]."
+  }
+]
